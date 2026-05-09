@@ -75,8 +75,27 @@ function App() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const submitApplication = async () => {
+    try {
+      const response = await fetch("http://localhost:8081", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      console.log("Application Saved:", data);
+
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
   useEffect(() => {
-    // 1. Define an async function
+    // user service api
     const userService = async () => {
       try {
         const response = await fetch('http://localhost:8081');
@@ -88,9 +107,66 @@ function App() {
         setLoading(false);
       }
     };
+     // card Service api
+        const cardService = async () => {
+      try {
+        const response = await fetch('http://localhost:8082');
+        const result = await response.json();
+        setData(result); // 2. Store data in state
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+      // Generate Card
+  const generateCard = async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/generate-card",
+        {
+          method: "POST",
+        }
+      );
+
+      const data = await response.json();
+
+      console.log("Card Generated:", data);
+
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+     // Set PIN
+   const setPin = async () => {
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/set-pin",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            pin: "1234",
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      console.log("PIN Set:", data);
+
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
     userService(); // 3. Call the function
   }, []); // Empty array ensures it only runs on mount
+
 
   if (loading) return <p>Loading...</p>;
   // return <div>{JSON.stringify(data)}</div>;
@@ -165,35 +241,41 @@ function App() {
             <div className="row g-4">
               <input
                 type="text"
+                name="firstName"
                 placeholder="First Name"
                 className="form-control form-control-lg"
-                value={formData.firstName}
+                // value={formData.firstName}
+                onChange={handleChange}
               />
-                {errors.lastName && (
+                {errors.firstName && (
             <small className="text-danger">
               {errors.firstName}
             </small>
           )}
-  
+
               <input
                 type="text"
+                name="lastName"
                 placeholder="Last Name"
                 className="form-control form-control-lg"
                 value={formData.lastName}
+                onChange={handleChange}
               />
-               {errors.firstName && (
+               {errors.lastName && (
             <small className="text-danger">
               {errors.lastName}
             </small>
           )}
-  
+
               <input
                 type="email"
+                name="email"
                 placeholder="Email Address"
                 className="form-control form-control-lg"
                 value={formData.email}
+                onChange={handleChange}
               />
-              
+
           {errors.email && (
             <small className="text-danger">
               {errors.email}
@@ -201,9 +283,11 @@ function App() {
           )}
               <input
                 type="tel"
+                name="phone"
                 placeholder="Phone Number"
                 className="form-control form-control-lg"
                 value={formData.phone}
+                onChange={handleChange}
               />
                      {errors.phone && (
             <small className="text-danger">
@@ -213,7 +297,7 @@ function App() {
             </div>
   
             <div className="mt-10 flex justify-end">
-              <button className="btn btn-primary btn-lg">
+              <button className="btn btn-primary btn-lg" onClick={validate}>
                 Next Step →
               </button>
             </div>
@@ -234,9 +318,11 @@ function App() {
   
               <input
                 type="number"
+                name="salary"
                 placeholder="Annual Income"
                 className="form-control form-control-lg"
                 value={formData.salary}
+                onChange={handleChange}
               />
                      {errors.salary && (
             <small className="text-danger">
@@ -295,7 +381,7 @@ function App() {
                 ← Back
               </button>
   
-              <button className="btn btn-success btn-lg">
+              <button className="btn btn-success btn-lg" onclick={submitApplication}>
                 Submit Application
               </button>
             </div>
@@ -369,9 +455,11 @@ function App() {
   
               <input
                 type="password"
+                name="pin"
                 placeholder="New PIN"
                 className="form-control form-control-lg"
                 value={formData.pin}
+                onChange={handleChange}
               />
                 {errors.pin && (
             <small className="text-danger">
